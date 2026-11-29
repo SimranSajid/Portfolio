@@ -830,3 +830,84 @@ if (chatbotLauncher && chatbotWindow && chatbotClose) {
     if (event.key === "Enter" && !event.isComposing) sendMessage();
   });
 }
+
+const contactForm = document.querySelector("#contact-form");
+const contactFormStatus = document.querySelector("#contact-form-status");
+const contactSubmit = contactForm?.querySelector(".contact-submit");
+const contactSubmitLabel = contactSubmit?.querySelector("span");
+
+if (contactForm && contactFormStatus && contactSubmit && contactSubmitLabel) {
+  let contactSubmitting = false;
+  const originalSubmitLabel = contactSubmitLabel.textContent;
+
+  contactForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (contactSubmitting || !contactForm.reportValidity()) return;
+
+    const values = new FormData(contactForm);
+    const fullName = String(values.get("name") || "").trim();
+    const emailAddress = String(values.get("email") || "").trim();
+    const subject = String(values.get("subject") || "").trim();
+    const message = String(values.get("message") || "").trim();
+    const body = `From: ${fullName}\nReply to: ${emailAddress}\n\n${message}`;
+    const mailtoUrl = `mailto:simransajid38@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const endpoint = contactForm.dataset.endpoint?.trim();
+
+    contactSubmitting = true;
+    contactSubmit.disabled = true;
+    contactForm.setAttribute("aria-busy", "true");
+
+    if (endpoint) {
+      contactSubmitLabel.textContent = "Sending…";
+      contactFormStatus.dataset.state = "pending";
+      contactFormStatus.textContent = "Sending your message…";
+      fetch(endpoint, {
+        method: "POST",
+        body: values,
+        headers: { Accept: "application/json" }
+      })
+        .then((response) => {
+          if (!response.ok) throw new Error("Contact form submission failed.");
+          contactForm.reset();
+          contactFormStatus.dataset.state = "success";
+          contactFormStatus.textContent = "Your message has been sent successfully!";
+        })
+        .catch(() => {
+          contactFormStatus.dataset.state = "error";
+          contactFormStatus.textContent = "Your message couldn't be sent. Please try again or use the email link below.";
+        })
+        .finally(() => {
+          contactSubmitting = false;
+          contactSubmit.disabled = false;
+          contactForm.removeAttribute("aria-busy");
+          contactSubmitLabel.textContent = originalSubmitLabel;
+        });
+      return;
+    }
+
+    contactSubmitLabel.textContent = "Opening email…";
+    contactFormStatus.dataset.state = "info";
+    contactFormStatus.textContent = "Opening your email app with this message prepared. Send it there to complete delivery.";
+
+    try {
+      window.location.href = mailtoUrl;
+    } catch {
+      contactFormStatus.dataset.state = "error";
+      contactFormStatus.textContent = "Couldn't open your email app. Please use the email link below to send your message.";
+    }
+
+    window.setTimeout(() => {
+      contactSubmitting = false;
+      contactSubmit.disabled = false;
+      contactForm.removeAttribute("aria-busy");
+      contactSubmitLabel.textContent = originalSubmitLabel;
+    }, 1400);
+  });
+
+  contactForm.addEventListener("input", () => {
+    if (contactFormStatus.dataset.state === "error") {
+      contactFormStatus.textContent = "";
+      delete contactFormStatus.dataset.state;
+    }
+  });
+}
