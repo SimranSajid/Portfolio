@@ -714,6 +714,7 @@ if (pageIntro) {
       pageIntro.removeEventListener("transitionend", handleTransitionEnd);
       pageIntro.remove();
       document.documentElement.classList.remove("intro-loading");
+      document.documentElement.classList.add("chatbot-ready");
       pendingIntroReveals.forEach((observer, element) => revealAfterIntro(element, observer));
       pendingIntroReveals.clear();
     };
@@ -746,4 +747,86 @@ if (pageIntro) {
   } else {
     finishIntro();
   }
+}
+
+// CHATBOT
+
+
+function sendMessage() {
+  const input = document.getElementById("user-input");
+  const messages = document.getElementById("chat-messages");
+
+  const question = input.value.trim().toLowerCase();
+
+  if (!question) return;
+
+  // Display user's question
+  messages.innerHTML += `
+    <div class="user-message">${escapeHTML(input.value)}</div>
+  `;
+
+  let answer = "Sorry, I don't know the answer yet.";
+
+  // Predefined responses
+  if (question.includes("project")) {
+    answer = "Simran has worked on PassVault, AI Career Mentor, and an IoT-based Air Defence Detection System.";
+  }
+
+  else if (question.includes("skill") || question.includes("technology")) {
+    answer = "Simran works with Python, C, C++, Java, JavaScript, HTML, CSS, Django and other technologies.";
+  }
+
+  else if (question.includes("contact") || question.includes("email")) {
+    answer = "You can contact Simran at simransajid38@gmail.com.";
+  }
+
+  else if (question.includes("education") || question.includes("college")) {
+    answer = "Simran is pursuing B.Tech in Computer Science and Engineering at KIIT.";
+  }
+
+  // Display bot's response
+  messages.innerHTML += `
+    <div class="bot-message">${escapeHTML(answer)}</div>
+  `;
+
+  input.value = "";
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function escapeHTML(value) {
+  return value.replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+const chatbotLauncher = document.querySelector(".chatbot-launcher");
+const chatbotWindow = document.querySelector(".chatbot");
+const chatbotClose = document.querySelector(".chatbot-close");
+const chatbotInput = document.getElementById("user-input");
+
+if (chatbotLauncher && chatbotWindow && chatbotClose) {
+  const setChatbotOpen = (isOpen) => {
+    chatbotWindow.classList.toggle("is-open", isOpen);
+    document.documentElement.classList.toggle("chatbot-open", isOpen);
+    chatbotWindow.setAttribute("aria-hidden", String(!isOpen));
+    chatbotWindow.inert = !isOpen;
+    chatbotLauncher.setAttribute("aria-expanded", String(isOpen));
+    if (isOpen) chatbotInput?.focus({ preventScroll: true });
+    else chatbotLauncher.focus({ preventScroll: true });
+  };
+
+  chatbotLauncher.addEventListener("click", () => setChatbotOpen(true));
+  chatbotClose.addEventListener("click", () => setChatbotOpen(false));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && chatbotWindow.classList.contains("is-open")) {
+      setChatbotOpen(false);
+    }
+  });
+  chatbotInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) sendMessage();
+  });
 }

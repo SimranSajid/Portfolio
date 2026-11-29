@@ -87,6 +87,7 @@
       <div class="hero-copy">
         <h1 id="hero-title">Simran Sajid</h1>
         <p>I am a B.Tech CSE (AI &amp; ML) student at KIIT with a strong passion for technology, innovation, and artificial intelligence. Skilled in Python, C++, Django, and web development technologies (HTML/CSS), I focus on building impactful solutions to real-world challenges. Driven by problem-solving and creative collaboration, I am always eager to learn, grow, and contribute to meaningful tech projects.</p>
+        <a class="resume-button" href="https://drive.google.com/file/d/1Sxr1S_zwjy2QdDSDDDHuOSDVQI-mqkpG/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">RESUME</a>
       </div>
 
       <div class="hero-art">
@@ -315,6 +316,37 @@
       </div>
     </section>
   </main>
-  <script src="script.js"></script>
+  <!-- CHATBOT INTEGRATION -->
+
+<button class="chatbot-launcher" type="button" aria-label="Open Simran's Assistant" aria-controls="portfolio-chatbot" aria-expanded="false">
+  <span class="chatbot-launcher__outer" aria-hidden="true"><span class="chatbot-launcher__inner"></span></span>
+</button>
+
+<div class="chatbot" id="portfolio-chatbot" role="dialog" aria-label="Simran's Assistant" aria-hidden="true" inert>
+  <div class="chat-header">
+    <span>MIRA</span>
+    <button class="chatbot-close" type="button" aria-label="Close chat">×</button>
+  </div>
+
+  <div id="chat-messages" class="chat-messages">
+    <div class="bot-message">
+      Hi! Ask me anything about Simran's portfolio.
+    </div>
+  </div>
+
+  <div class="chat-input">
+    <input
+      id="user-input"
+      type="text"
+      placeholder="Ask me something..."
+    />
+
+    <button type="button" onclick="sendMessage()">
+      Send
+    </button>
+  </div>
+</div>
+<script src="script.js"></script>
+
 </body>
 </html>
